@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UltraPremium Sohbet</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4a6cfa;
+            --secondary-color: #8a63d2;
+            --dark-bg: #1a1a2e;
+            --dark-card: #16213e;
+            --dark-text: #f0f0f0;
+            --light-bg: #f8f9fa;
+            --light-card: #ffffff;
+            --light-text: #333333;
+            --online-status: #2ecc71;
+            --offline-status: #95a5a6;
+            --away-status: #f39c12;
+            --message-self: #4a6cfa;
+            --message-other: #8a63d2;
+            --notification: #e74c3c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        body.light-theme {
+            background-color: var(--light-bg);
+            color: var(--light-text);
+        }
+
+        body.dark-theme {
+            background-color: var(--dark-bg);
+            color: var(--dark-text);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(128, 128, 128, 0.2);
+        }
+
+        .light-theme .sidebar {
+            background-color: var(--light-card);
+        }
+
+        .dark-theme .sidebar {
+            background-color: var(--dark-card);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .logo i {
+            color: var(--primary-color);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .light-theme .theme-toggle {
+            color: var(--light-text);
+        }
+
+        .dark-theme .theme-toggle {
+            color: var(--dark-text);
+        }
+
+        .search-container {
+            padding: 15px;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: rgba(128, 128, 128, 0.1);
+            border-radius: 20px;
+            padding: 8px 15px;
+        }
+
+        .search-box input {
+            flex: 1;
+            border: none;
+            background: none;
+            outline: none;
+            padding: 5px;
+        }
+
+        .light-theme .search-box input {
+            color: var(--light-text);
+        }
+
+        .dark-theme .search-box input {
+            color: var(--dark-text);
+        }
+
+        .contacts {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .contact {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .contact:hover {
+            background-color: rgba(128, 128, 128, 0.1);
+        }
+
+        .contact-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 15px;
+            position: relative;
+        }
+
+        .contact-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .status {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            bottom: 0;
+            right: 0;
+            border: 2px solid white;
+        }
+
+        .status.online {
+            background-color: var(--online-status);
+        }
+
+        .status.offline {
+            background-color: var(--offline-status);
+        }
+
+        .status.away {
+            background-color: var(--away-status);
+        }
+
+        .contact-info {
+            flex: 1;
+        }
+
+        .contact-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .contact-preview {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+        }
+
+        .contact-meta {
+            text-align: right;
+        }
+
+        .contact-time {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .notification-badge {
+            display: inline-block;
+            background-color: var(--notification);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            text-align: center;
+            line-height: 20px;
+            font-size: 0.8rem;
+        }
+
+        /* Chat Area Styles */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+        }
+
+        .light-theme .chat-header {
+            background-color: var(--light-card);
+        }
+
+        .dark-theme .chat-header {
+            background-color: var(--dark-card);
+        }
+
+        .current-contact {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .current-contact-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 15px;
+        }
+
+        .current-contact-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 20px;
+        }
+
+        .chat-action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .light-theme .chat-action-btn {
+            color: var(--light-text);
+        }
+
+        .dark-theme .chat-action-btn {
+            color: var(--dark-text);
+        }
+
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            max-width: 70%;
+        }
+
+        .message.self {
+            align-self: flex-end;
+        }
+
+        .message.other {
+            align-self: flex-start;
+        }
+
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 10px;
+        }
+
+        .message-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .message-content {
+            padding: 12px 15px;
+            border-radius: 18px;
+            position: relative;
+        }
+
+        .message.self .message-content {
+            background-color: var(--message-self);
+            color: white;
+            border-top-right-radius: 2px;
+        }
+
+        .message.other .message-content {
+            background-color: var(--message-other);
+            color: white;
+            border-top-left-radius: 2px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.8;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .message-input-container {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-top: 1px solid rgba(128, 128, 128, 0.2);
+        }
+
+        .light-theme .message-input-container {
+            background-color: var(--light-card);
+        }
+
+        .dark-theme .message-input-container {
+            background-color: var(--dark-card);
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 24px;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .light-theme .message-input {
+            background-color: rgba(128, 128, 128, 0.1);
+            color: var(--light-text);
+        }
+
+        .dark-theme .message-input {
+            background-color: rgba(128, 128, 128, 0.1);
+            color: var(--dark-text);
+        }
+
+        .send-button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            
+            .sidebar-header .logo-text,
+            .search-container,
+            .contact-info,
+            .contact-meta {
+                display: none;
+            }
+            
+            .sidebar-header {
+                justify-content: center;
+            }
+            
+            .contact {
+                justify-content: center;
+            }
+            
+            .contact-avatar {
+                margin-right: 0;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-comments"></i>
+                <span class="logo-text">UltraPremium</span>
+            </div>
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+        
+        <div class="search-container">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Ara...">
+            </div>
+        </div>
+        
+        <div class="contacts">
+            <div class="contact" data-contact="ahmet">
+                <div class="contact-avatar">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Ahmet">
+                    <span class="status online"></span>
+                </div>
+                <div class="contact-info">
+                    <div class="contact-name">Ahmet Yılmaz</div>
+                    <div class="contact-preview">Merhaba, nasılsın?</div>
+                </div>
+                <div class="contact-meta">
+                    <div class="contact-time">14:20</div>
+                    <div class="notification-badge">3</div>
+                </div>
+            </div>
+            
+            <div class="contact" data-contact="zeynep">
+                <div class="contact-avatar">
+                    <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Zeynep">
+                    <span class="status away"></span>
+                </div>
+                <div class="contact-info">
+                    <div class="contact-name">Zeynep Kaya</div>
+                    <div class="contact-preview">Proje hakkında konuşalım mı?</div>
+                </div>
+                <div class="contact-meta">
+                    <div class="contact-time">13:45</div>
+                </div>
+            </div>
+            
+            <div class="contact" data-contact="mehmet">
+                <div class="contact-avatar">
+                    <img src="https://randomuser.me/api/portraits/men/62.jpg" alt="Mehmet">
+                    <span class="status offline"></span>
+                </div>
+                <div class="contact-info">
+                    <div class="contact-name">Mehmet Demir</div>
+                    <div class="contact-preview">Yarın buluşalım mı?</div>
+                </div>
+                <div class="contact-meta">
+                    <div class="contact-time">12:30</div>
+                </div>
+            </div>
+            
+            <div class="contact" data-contact="aysun">
+                <div class="contact-avatar">
+                    <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Aysun">
+                    <span class="status online"></span>
+                </div>
+                <div class="contact-info">
+                    <div class="contact-name">Aysun Şahin</div>
+                    <div class="contact-preview">Toplantı saatini değiştirdiler</div>
+                </div>
+                <div class="contact-meta">
+                    <div class="contact-time">10:15</div>
+                    <div class="notification-badge">1</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Chat Area -->
+    <div class="chat-area">
+        <div class="chat-header">
+            <div class="current-contact">
+                <div class="current-contact-avatar">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Ahmet">
+                </div>
+                <div>
+                    <div class="contact-name">Ahmet Yılmaz</div>
+                    <div class="contact-preview">Çevrimiçi</div>
+                </div>
+            </div>
+            <div class="chat-actions">
+                <button class="chat-action-btn"><i class="fas fa-phone"></i></button>
+                <button class="chat-action-btn"><i class="fas fa-video"></i></button>
+                <button class="chat-action-btn"><i class="fas fa-ellipsis-v"></i></button>
+            </div>
+        </div>
+        
+        <div class="messages" id="messagesContainer">
+            <div class="message other">
+                <div class="message-avatar">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Ahmet">
+                </div>
+                <div class="message-content">
+                    <div class="message-text">Merhaba, nasılsın?</div>
+                    <div class="message-time">14:20</div>
+                </div>
+            </div>
+            
+            <div class="message self">
+                <div class="message-content">
+                    <div class="message-text">İyiyim teşekkürler, senden naber?</div>
+                    <div class="message-time">14:22</div>
+                </div>
+            </div>
+            
+            <div class="message other">
+                <div class="message-avatar">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Ahmet">
+                </div>
+                <div class="message-content">
+                    <div class="message-text">Bende iyiyim. Bu hafta sonu için planların var mı?</div>
+                    <div class="message-time">14:23</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="message-input-container">
+            <button class="attachment-btn">
+                <i class="fas fa-paperclip"></i>
+            </button>
+            <input type="text" class="message-input" placeholder="Mesaj yaz...">
+            <button class="send-button" id="sendMessageBtn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Tema değiştirme
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        themeToggle.addEventListener('click', () => {
+            if (body.classList.contains('dark-theme')) {
+                body.classList.remove('dark-theme');
+                body.classList.add('light-theme');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            } else {
+                body.classList.remove('light-theme');
+                body.classList.add('dark-theme');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+            }
+        });
+        
+        // Mesaj gönderme
+        const sendMessageBtn = document.getElementById('sendMessageBtn');
+        const messageInput = document.querySelector('.message-input');
+        const messagesContainer = document.getElementById('messagesContainer');
+        
+        sendMessageBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (message) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('message', 'self');
+                messageElement.innerHTML = `
+                    <div class="message-content">
+                        <div class="message-text">${message}</div>
+                        <div class="message-time">${getCurrentTime()}</div>
+                    </div>
+                `;
+                messagesContainer.appendChild(messageElement);
+                messageInput.value = '';
+                
+                // Otomatik kaydırma
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                
+                // Otomatik cevap simülasyonu
+                setTimeout(autoReply, 1000 + Math.random() * 2000);
+            }
+        }
+        
+        function autoReply() {
+            const replies = [
+                "Anladım.",
+                "İlginç!",
+                "Bana biraz daha bahseder misin?",
+                "Bu konuda ne düşünüyorsun?",
+                "Harika!",
+                "Sanırım anlıyorum.",
+                "Devam etmek ister misin?",
+                "Bu konuyu daha sonra konuşalım mı?",
+                "Teşekkür ederim bilgi için.",
+                "Düşünmem gerekecek."
+            ];
+            
+            const randomReply = replies[Math.floor(Math.random() * replies.length)];
+            
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message', 'other');
+            messageElement.innerHTML = `
+                <div class="message-avatar">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Ahmet">
+                </div>
+                <div class="message-content">
+                    <div class="message-text">${randomReply}</div>
+                    <div class="message-time">${getCurrentTime()}</div>
+                </div>
+            `;
+            messagesContainer.appendChild(messageElement);
+            
+            // Otomatik kaydırma
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function getCurrentTime() {
+            const now = new Date();
+            return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        }
+        
+        // Kişi seçme
+        const contacts = document.querySelectorAll('.contact');
+        const currentContact = document.querySelector('.current-contact');
+        
+        contacts.forEach(contact => {
+            contact.addEventListener('click', () => {
+                const contactName = contact.querySelector('.contact-name').textContent;
+                const contactAvatar = contact.querySelector('img').src;
+                
+                currentContact.querySelector('.contact-name').textContent = contactName;
+                currentContact.querySelector('img').src = contactAvatar;
+                
+                // Mesaj kutusunu temizle
+                messagesContainer.innerHTML = '';
+                
+                // Yeni bir başlangıç mesajı ekle
+                const welcomeMessage = document.createElement('div');
+                welcomeMessage.classList.add('message', 'other');
+                welcomeMessage.innerHTML = `
+                    <div class="message-avatar">
+                        <img src="${contactAvatar}" alt="${contactName}">
+                    </div>
+                    <div class="message-content">
+                        <div class="message-text">Merhaba! Nasılsın?</div>
+                        <div class="message-time">${getCurrentTime()}</div>
+                    </div>
+                `;
+                messagesContainer.appendChild(welcomeMessage);
+            });
+        });
+    </script>
+</body>
+</html>
